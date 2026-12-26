@@ -518,10 +518,17 @@ mixin ConnectionPanelHelpersMixin {
               subtitle: "Forcefully fetch latest URL from Firebase",
               backgroundColor: tileColor,
               onTap: () async {
+                final oldUrl = SettingsSvc.settings.serverAddress.value;
                 await fdb.fetchFirebaseConfig();
                 String? newUrl = await fdb.fetchNewUrl(restartSocket: false);
                 if (newUrl != null) NetworkTasks.setOriginOverride(null);
-                showSnackbar("Notice", "Fetched URL: $newUrl");
+                if (newUrl == null) {
+                  showSnackbar("Error", "Couldn't fetch a URL from Firebase", type: SnackbarType.error);
+                } else if (newUrl == oldUrl) {
+                  showSnackbar("Notice", "Already up to date: $newUrl");
+                } else {
+                  showSnackbar("Notice", "Updated URL: $newUrl");
+                }
                 SocketSvc.restartSocket();
               },
             ),
