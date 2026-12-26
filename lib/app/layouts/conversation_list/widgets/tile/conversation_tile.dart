@@ -56,9 +56,12 @@ class ConversationTileController extends StatefulController {
     Widget? subtitle,
   }) {
     final live = ChatsSvc.getOrCreateChatState(chat);
+    var highlighted = false;
     if (Get.isRegistered<ConversationTileController>(tag: tag)) {
       final existing = Get.find<ConversationTileController>(tag: tag);
       if (identical(existing.chatState, live)) return existing;
+      // A mounted tile only sets this when the active chat changes, so the open chat would lose its highlight
+      highlighted = existing.shouldHighlight.value;
       Get.delete<ConversationTileController>(tag: tag, force: true);
     }
     return Get.put(
@@ -67,7 +70,7 @@ class ConversationTileController extends StatefulController {
         listController: listController,
         onSelect: onSelect,
         subtitle: subtitle,
-      ),
+      )..shouldHighlight.value = highlighted,
       tag: tag,
       permanent: kIsDesktop || kIsWeb,
     );
